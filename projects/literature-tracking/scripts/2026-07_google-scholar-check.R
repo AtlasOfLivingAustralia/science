@@ -44,3 +44,7 @@ google_scholar |>
   filter(!title %in% dataclean$title) |>
   View()
 
+# Save missing publications in separate file
+# google_scholar |>
+#   filter(!title %in% dataclean$title) |>
+#   write_rds(here::here("projects", "literature-tracking", "data", "2026_google-scholar-missing-refs.RDS"))
