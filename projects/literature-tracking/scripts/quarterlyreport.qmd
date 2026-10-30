@@ -1,29 +1,20 @@
 ---
-title: "Publication tracker reporting"
+title: "Quarterly report: Research impact"
 toc: true
 editor_options: 
   chunk_output_type: console
 ---
 
-# Advisory Board: Quarterly Review
-
-Every four months the ALA is required to provide the Advisory Board an overview of major activities and outcomes. This includes a short section of \~250 words that summarises the research impact over this time. **The total number of publications with any mention, citation or use of the ALA are provided in the quarterly report as well as the amount both citing and using the ALA.**
-
-> This code was last updated on 2024-06-20.
-
-The quarterly review is generally updated [here](https://csiroau.sharepoint.com/:w:/r/sites/AtlasofLivingAustralia-LeadershipTeam/_layouts/15/Doc.aspx?sourcedoc=%7BD5030E16-B726-452B-B044-2E68CCE89D86%7D&file=03%20-%20ALA_Advisory_Board_18_Item_2_Directors_Update.docx&action=default&mobileredirect=true).
-
-## Data
+Previous quarterly reports are filed [here](https://csiroau.sharepoint.com/:w:/r/sites/AtlasofLivingAustralia-LeadershipTeam/_layouts/15/Doc.aspx?sourcedoc=%7BD5030E16-B726-452B-B044-2E68CCE89D86%7D&file=03%20-%20ALA_Advisory_Board_18_Item_2_Directors_Update.docx&action=default&mobileredirect=true)
 
 #### Downloading data from Zotero
 
-Before running this script, you will need to export the Zotero latest Library of "ALA - Cited" (the top folder). You can do this by selecting **File \> Export library** in the desktop application. Save the Library as a .csv file and save it in `./projects/literature-tracking/data/` and save it on your local system.
+This script uses the most recent exported citation list from Zotero "ALA - Cited". You can do this by selecting File -> Export library in the desktop application.
 
-Data to run this code can be found [here](https://csiroau.sharepoint.com/:f:/r/sites/AtlasofLivingAustralia/Shared%20Documents/Science%20and%20Decision%20Support/Data/science/projects/literature-tracking/data?csf=1&web=1&e=M5hBEt), and within this repo: science - projects - literature-tracking - data (set to .gitignore).
+Previous data is saved [here](https://csiroau.sharepoint.com/:f:/r/sites/AtlasofLivingAustraliaTeams/Shared%20Documents/Teams/Science%20and%20Decision%20Support/Data/science/projects/literature-tracking/data?csf=1&web=1&e=DAVLjF)
 
-#### Load data
 
-```{r}
+```{r cleaning}
 #| message: false
 #| warning: false
 # packages
@@ -36,7 +27,7 @@ library(lubridate)
 data <- read_csv(here("projects", 
                       "literature-tracking", 
                       "data", 
-                      "2025-06-19_publications.csv"
+                      "2026-09-10_ala-publications.csv"
                       ))
 
 # Wrangle
@@ -44,19 +35,21 @@ data <- read_csv(here("projects",
 dataclean <- data |>
   clean_names() |> # clean column names
   mutate(
+    date = lubridate::ymd(date, truncated = 2),
     date_added_clean = lubridate::ymd_hms(date_added),
     date_added_month = month(date_added_clean, label = TRUE),
     date_added_year = year(date_added_clean)
     ) |>
-  select(title, date, place, publication_year, item_type, 
-         url, manual_tags, date_added, date_added_clean, 
-         date_added_month, date_added_year)
-
-dataclean
-
+  select(title, date, author, publication_year, item_type, publication_title,
+         publisher, place,
+         doi, url, manual_tags, date_added, date_added_clean, 
+         date_added_month, date_added_year, place)
 
 dataclean_filtered <- dataclean |>
   filter(if_any(everything(), ~ str_detect(., regex("department", ignore_case = TRUE))))
+
+dataclean_filtered |>
+  filter(duplicated(title))
 
 ```
 
@@ -64,9 +57,28 @@ Specify date range:
 
 ```{r}
 publications_in_date_range <- dataclean |>
-  filter(date_added_clean >= ymd("2025-02-01")) |>
-  filter(date_added_clean <= ymd("2025-06-19")) |>
-  filter(publication_year == c("2025"))
+  filter(date_added_clean >= ymd("2025-07-01"),
+         date_added_clean <= ymd("2026-06-30")) |>
+  # filter(date >= ymd("2025-07-01"),
+  #        date <= ymd("2026-06-30")) |>
+  filter(publication_year %in% c("2025", "2026"))
+
+# using date published
+# published_in_date_range <- dataclean |>
+#   filter(date >= ymd("2025-07-01")) |>
+#   filter(date <= ymd("2025-12-31")) |>
+#   filter(publication_year %in% c("2026"))
+```
+
+
+```{r}
+# publications in 2025-2026 financial year
+
+# publications_in_date_range |>
+#   arrange(-desc(publication_year)) |>
+#   select(title, author, publication_year, publication_title, publisher, item_type, doi, url) |>
+#   write_csv(here::here("ala-citations_2025Jul-2026Jun.csv"))
+  
 ```
 
 ## Summaries:
@@ -77,6 +89,14 @@ Total publications
 
 ```{r}
 publications_in_date_range |>
+  count()
+
+publications_in_date_range |>
+  filter(item_type == "journalArticle") |>
+  count()
+
+published_in_date_range |>
+  filter(item_type == "journalArticle") |>
   count()
 ```
 
@@ -165,6 +185,18 @@ usedjournals <- ALA_tags |>
 
 usedjournals
 ```
+
+##### Topic
+
+```{r}
+topic_tags <- c("MARINE", "AI", "HEALTH", "TOXICOLOGY", "CONSERVATION", "DNA", "TAXONOMY", "PHYLOGENETICS", "ECOLOGY", "GENOMICS", "PALAEOECOLOGY", "EVOLUTION", "BIOGEOGRAPHY", "eDNA")
+
+ALA_tags |>
+  filter(
+    tags %in% topic_tags
+  )
+```
+
 
 ##### Open select publications
 
