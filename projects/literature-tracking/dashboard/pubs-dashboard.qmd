@@ -1,0 +1,79 @@
+---
+title: "ALA Publications"
+format: 
+  dashboard:
+    logo: images/penguins.png
+---
+
+```{r}
+#| echo: false
+#| include: false
+source(here::here("projects", "literature-tracking", "scripts", "2026_reporting-numbers.R"))
+```
+
+
+
+## Row {height=15%}
+
+```{r}
+#| content: valuebox
+#| title: "Total citations"
+#| icon: "book-half"
+#| color: "#EEECEA"
+list(
+  value = total[[1]] |> scales::comma()
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "This financial year"
+#| icon: "book"
+#| color: "#EEECEA"
+list(
+  value = fin_total[[1]] |> scales::comma()
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "This quarter (`r paste(current_q)`)"
+#| icon: "book"
+#| color: "#EEECEA"
+list(
+  value = quarter_total[[1]] |> scales::comma()
+)
+```
+
+
+## Row {height=85%}
+
+### Column {.tabset}
+
+```{r}
+#| title: "Taxa"
+bar_taxa
+```
+
+```{r}
+#| title: "Topics"
+bar_topic
+```
+
+```{r}
+#| title: "Use"
+bar_use
+```
+
+### Column {.tabset}
+
+```{r}
+#| title: "By financial year"
+bar_by_fin_year
+```
+
+```{r}
+#| title: "By quarter"
+bar_by_quarter
+```
+
